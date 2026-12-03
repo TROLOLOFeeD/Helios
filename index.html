@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цыбенов Балдан Александрович</title>
+    <style>
+        :root {
+            --primary-color: #179427;
+            --text-color: #1e293b;
+            --muted-color: #64748b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 2.2rem; margin-bottom: 8px; }
+        .header p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 15px; }
+
+        .contacts {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+        }
+
+        .contacts a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255,255,255,0.5);
+            transition: border-color 0.2s;
+        }
+
+        .contacts a:hover { border-bottom-color: white; }
+
+        .content { padding: 40px; }
+        .section { margin-bottom: 35px; }
+        .section:last-child { margin-bottom: 0; }
+
+        .section h2 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section p, .section li { color: var(--muted-color); margin-bottom: 10px; }
+        .section ul { list-style-type: none; padding-left: 0; }
+
+        .section ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .section ul li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .thesis-topic {
+            background-color: #f1f5f9;
+            padding: 15px 20px;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            font-style: italic;
+            color: var(--text-color);
+        }
+
+        .publication {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .publication-title { font-weight: 600; color: var(--text-color); margin-bottom: 5px; }
+        .publication-meta { font-size: 0.9rem; color: var(--muted-color); }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted-color);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .header { padding: 30px 20px; }
+            .header h1 { font-size: 1.8rem; }
+            .content { padding: 25px 20px; }
+            .contacts { flex-direction: column; gap: 20px; }
+        }
+    </style>
+
+    <link rel="stylesheet" href="./components/nav.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Цыбенов Балдан Александрович</h1>
+            <p></p>
+            <!--<div class="contacts">
+              <a href="mailto:[your.email@example.com]">[your.email@example.com]</a>
+              <a href="https://github.com/[your-github]" target="_blank">GitHub</a>
+              <a href="https://t.me/[your-telegram]" target="_blank">Telegram</a>
+            </div>-->
+        </header>
+
+        <main class="content">
+            <section class="section">
+                <h2>Интересы и опыт в области веба</h2>
+                <p><strong>Опыт:</strong></p>
+                <ul>
+                    <li>Окончил бакалавриат в ИРНИТУ, Иркутск,<br> направление 09.03.01 "Информатика и вычислительная техника",<br> "Интеллектуальные системы обработки информации и управления"</li>
+                    <li>Реализация студенческих проектов с использованием простых веб-интерфейсов на Python</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Профессиональные интересы:</strong></p>
+                <ul>
+                    <li>Изучение взаимодействия пользователей с интерфейсом и системой</li>
+                    <li>Архитектура фронтенда, паттерны проектирования</li>
+                </ul>
+            </section>
+
+            <section class="section">
+                <h2>Предпочитаемая тема ВКР</h2>
+                <div class="thesis-topic">
+                    «Исследование применения технологий машинного обучения на бэкэнде»
+                </div>
+                <p style="margin-top: 15px; font-size: 0.95rem;">
+                    <em>Обоснование:</em> интересная тема, знаком с ML методами
+                </p>
+            </section>
+
+            <section class="section">
+                <h2>Публикации и выступления</h2>
+                <div class="publication">
+                    <div class="publication-title">ВКР бакалавриат:<br> "Исследование влияния системы адаптации и поддержки принятия решений в сложных стохастических системах"</div>
+                    <div class="publication-meta">Иркутск, ИРНИТУ • 2026</div>
+                </div>
+                <div class="publication">
+                    <div class="publication-title">1. Участие во Всероссийской студенческой научно-практической конференции с международным участием<br> "ЯЗЫК, НАУКА И ТЕХНИКА В ДИАЛОГЕ КУЛЬТУР"</div>
+                    <div class="publication-meta">Иркутск, ИРНИТУ • 2023</div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026. Создано с помощью HTML, CSS и ИИ</p>
+        </footer>
+    </div>
+
+    <nav class="blog-nav-panel" aria-label="Навигация по сайту">
+        <div class="blog-nav-panel-indicator-track" id="navTrack"></div>
+    </nav>
+
+    <script src="./components/sitemap.js"></script>
+    <script src="./components/nav.js"></script>
+</body>
+</html>
