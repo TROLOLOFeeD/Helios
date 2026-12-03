@@ -1,78 +1,44 @@
+// Простая навигация: показывает все страницы из BLOG_NAV_PAGES,
+// подсвечивает текущую, по клику переходит по относительному пути.
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof BLOG_NAV_DATA === 'undefined') {
-        console.warn('BLOG_NAV_DATA не найден. Проверьте подключение sitemap.js');
+    if (typeof BLOG_NAV_PAGES === 'undefined') {
+        console.warn('BLOG_NAV_PAGES не найден. Проверьте подключение sitemap.js');
         return;
     }
 
-    const { pages } = BLOG_NAV_DATA;
     const track = document.getElementById('navTrack');
-    
+
     if (!track) {
         console.warn('Контейнер #navTrack не найден на странице.');
         return;
     }
 
-    // 1. Определяем текущий путь
-    let currentPath = window.location.pathname;
-    
-    // Нормализуем путь: если это папка, добавляем index.html
-    if (currentPath.endsWith('/')) {
-        currentPath += 'index.html';
-    }
-    // Если мы в корне директории пользователя
-    if (currentPath === '/~s566261/') {
-        currentPath = '/~s566261/index.html';
+    // 1. Определяем имя текущего файла (например, "index.html" или "f1.html")
+    let currentFile = window.location.pathname.split('/').pop();
+    if (currentFile === '') {
+        currentFile = 'index.html'; // открываем папку — считаем, что это index.html
     }
 
-    // 2. Ищем текущую страницу (с двумя уровнями защиты)
-    const currentPage = pages.find(p => {
-        // Уровень 1: Полное совпадение пути
-        if (p.file === currentPath) return true;
-        
-        // Уровень 2: Совпадение только имени файла (на случай, если пути записаны по-разному)
-        const pageFileName = p.file.split('/').pop();
-        const currentFileName = currentPath.split('/').pop();
-        if (pageFileName === currentFileName && pageFileName !== '') return true;
+    // 2. Базовый путь к корню сайта относительно текущей страницы
+    const basePath = window.location.pathname.substring(0, window.location.pathname.length - currentFile.length);
 
-        return false;
-    }) || pages[0]; // Fallback на главную, если ничего не совпало
+    // 3. Отрисовка точек для всех страниц из простого списка
+    BLOG_NAV_PAGES.forEach(page => {
+        const pageFileName = page.file.split('/').pop();
+        const isActive = (pageFileName === currentFile);
 
-    // ДЛЯ ОТЛАДКИ: Раскомментируйте строку ниже, откройте консоль (F12) и посмотрите, что видит скрипт
-    // console.log("Текущий путь:", currentPath, "| Найдена страница:", currentPage.title, "| Файл из sitemap:", currentPage.file);
-
-    // 3. Фильтруем страницы, которые должны быть показаны в боковой панели
-    // Мы сохраняем исходный порядок из sitemap.js, чтобы точки не прыгали
-    const pagesToShow = pages.filter(p => {
-        if (p.id === 'home') return true; // Всегда показываем главную
-        if (p.id === currentPage.id) return true; // Всегда показываем текущую
-        if (p.parent === 'home') return true; // Показываем все страницы верхнего уровня
-        if (p.parent === currentPage.parent) return true; // Показываем соседние страницы
-        if (p.parent === currentPage.id) return true; // Показываем дочерние страницы
-        if (p.id === currentPage.parent) return true; // Показываем родительскую страницу
-        return false;
-    });
-
-    // Удаляем дубликаты (на случай, если страница попала под несколько условий)
-    const uniquePagesToShow = [...new Map(pagesToShow.map(item => [item.id, item])).values()];
-
-    // 4. Отрисовка точек (в правильном порядке!)
-    uniquePagesToShow.forEach(page => {
         const tick = document.createElement('div');
-        
-        // Если это текущая страница, даем ей активный класс
-        const isActive = (page.id === currentPage.id);
-        tick.className = isActive 
-            ? 'blog-nav-panel-indicator-tick blog-nav-panel-indicator-tick-active' 
+        tick.className = isActive
+            ? 'blog-nav-panel-indicator-tick blog-nav-panel-indicator-tick-active'
             : 'blog-nav-panel-indicator-tick';
-            
+
         tick.setAttribute('data-title', isActive ? 'Вы здесь: ' + page.title : 'Перейти к: ' + page.title);
         tick.setAttribute('role', 'button');
         tick.setAttribute('aria-label', page.title);
-        
-        // Клик только для неактивных страниц
+
         if (!isActive) {
             tick.addEventListener('click', () => {
-                window.location.href = page.file;
+                window.location.href = basePath + page.file;
             });
         }
 
