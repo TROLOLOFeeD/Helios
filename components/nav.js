@@ -1,5 +1,5 @@
 // Простая навигация: показывает все страницы из BLOG_NAV_PAGES,
-// подсвечивает текущую, по клику переходит по относительному пути.
+// подсвечивает текущую, по клику переходит по пути от корня сайта.
 document.addEventListener('DOMContentLoaded', () => {
     if (typeof BLOG_NAV_PAGES === 'undefined') {
         console.warn('BLOG_NAV_PAGES не найден. Проверьте подключение sitemap.js');
@@ -13,19 +13,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    // 1. Определяем имя текущего файла (например, "index.html" или "f1.html")
-    let currentFile = window.location.pathname.split('/').pop();
-    if (currentFile === '') {
-        currentFile = 'index.html'; // открываем папку — считаем, что это index.html
+    // 1. Находим корень сайта: это папка, в которой лежит components/.
+    // Пути скриптов/стилей ведут в components/, поэтому базовый URL страницы +
+    // путь к sitemap.js позволяют вычислить корень независимо от вложенности.
+    const scriptEl = document.querySelector('script[src*="sitemap.js"]');
+    let siteRoot = ''; // путь от начала URL до корня сайта, с завершающим '/'
+    if (scriptEl) {
+        // Абсолютный URL sitemap.js, например .../user/repo/components/sitemap.js
+        const src = new URL(scriptEl.getAttribute('src'), window.location.href).href;
+        const idx = src.indexOf('/components/');
+        if (idx !== -1) {
+            siteRoot = src.substring(0, idx + 1); // ".../user/repo/"
+        }
     }
 
-    // 2. Базовый путь к корню сайта относительно текущей страницы
-    const basePath = window.location.pathname.substring(0, window.location.pathname.length - currentFile.length);
+    // 2. Текущая страница как путь относительно корня сайта (например "f1/f1.html")
+    const here = decodeURIComponent(window.location.pathname);
+    let currentRel = here;
+    if (siteRoot && here.startsWith(new URL(siteRoot, window.location.href).pathname)) {
+        currentRel = here.substring(new URL(siteRoot, window.location.href).pathname.length);
+    } else {
+        currentRel = here.split('/').pop() || 'index.html';
+    }
+    if (currentRel === '') {
+        currentRel = 'index.html'; // открыта папка — считаем, что это index.html
+    }
 
     // 3. Отрисовка точек для всех страниц из простого списка
     BLOG_NAV_PAGES.forEach(page => {
-        const pageFileName = page.file.split('/').pop();
-        const isActive = (pageFileName === currentFile);
+        const isActive = (page.file === currentRel) ||
+                         (page.file.split('/').pop() === currentRel);
 
         const tick = document.createElement('div');
         tick.className = isActive
@@ -38,7 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isActive) {
             tick.addEventListener('click', () => {
-                window.location.href = basePath + page.file;
+                // Переход всегда от корня сайта — работает для любой вложенности
+                window.location.href = siteRoot + page.file;
             });
         }
 

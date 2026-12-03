@@ -8,6 +8,6 @@ const BLOG_NAV_PAGES = [
     },
     {
         title: 'Разогрев',
-        file: 'f1.html'
+        file: 'f1/f1.html'
     }
 ];

@@ -47,8 +47,10 @@
     right: 24px;
     top: 50%;
     transform: translateY(-50%);
-    background-color: var(--text-color);
+    /* Тёмный фон подсказки с запасным значением, если --text-color не определён на странице */
+    background-color: var(--text-color, #1e293b);
     color: rgb(173, 250, 49);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     padding: 6px 12px;
     border-radius: 6px;
     font-size: 13px;
