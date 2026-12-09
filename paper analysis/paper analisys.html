@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#173f5f" />
+    <title>Групповая экспертная оценка научной статьи</title>
+    <link rel="stylesheet" href="../components/nav.css" />
+    <style>
+      :root {
+        --ink: #17252f;
+        --muted: #5f6d75;
+        --paper: rgba(255, 255, 252, 0.94);
+        --paper-solid: #fffffc;
+        --line: #d9e1df;
+        --blue: #173f5f;
+        --blue-soft: #e9f1f5;
+        --teal: #2a7b77;
+        --teal-dark: #1d5c59;
+        --gold: #cf9c45;
+        --red: #a63d40;
+        --shadow: 0 22px 70px rgba(24, 57, 75, 0.13);
+        --radius-lg: 28px;
+        --radius-md: 18px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            circle at 10% 10%,
+            rgba(207, 156, 69, 0.15),
+            transparent 28rem
+          ),
+          radial-gradient(
+            circle at 92% 32%,
+            rgba(42, 123, 119, 0.14),
+            transparent 34rem
+          ),
+          linear-gradient(145deg, #edf2f1 0%, #f8f7f1 52%, #e8f0f2 100%);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .academic-pattern {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .page-shell {
+        width: min(1240px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 38px 0 72px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(32px, 6vw, 68px);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: var(--radius-lg);
+        color: #fff;
+        background:
+          linear-gradient(
+            120deg,
+            rgba(23, 63, 95, 0.98),
+            rgba(29, 92, 89, 0.94)
+          ),
+          #173f5f;
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        width: 390px;
+        height: 390px;
+        right: -165px;
+        top: -210px;
+        border: 68px solid rgba(255, 255, 255, 0.06);
+        border-radius: 50%;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 18px;
+        padding: 7px 13px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #f2c56f;
+        box-shadow: 0 0 0 5px rgba(242, 197, 111, 0.15);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        position: relative;
+        z-index: 1;
+        max-width: 850px;
+        margin-bottom: 18px;
+        font-size: clamp(2.15rem, 5vw, 4.45rem);
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+
+      .hero-description {
+        position: relative;
+        z-index: 1;
+        max-width: 760px;
+        margin-bottom: 0;
+        color: rgba(255, 255, 255, 0.86);
+        font-size: clamp(1.04rem, 2vw, 1.22rem);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 265px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+        margin-top: 28px;
+      }
+
+      .side-panel {
+        position: sticky;
+        top: 22px;
+        padding: 22px;
+        border: 1px solid rgba(210, 221, 220, 0.92);
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 252, 0.82);
+        box-shadow: 0 14px 40px rgba(27, 65, 81, 0.08);
+        backdrop-filter: blur(16px);
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 9px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .progress-track {
+        overflow: hidden;
+        height: 9px;
+        border-radius: 999px;
+        background: #dfe8e6;
+      }
+
+      .progress-bar {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--teal), var(--gold));
+        transition: width 220ms ease;
+      }
+
+      .section-nav {
+        display: grid;
+        gap: 5px;
+        margin: 22px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .section-nav a {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 7px;
+        border-radius: 9px;
+        color: var(--ink);
+        text-decoration: none;
+        transition:
+          background 150ms ease,
+          color 150ms ease;
+      }
+
+      .section-nav a:hover,
+      .section-nav a:focus-visible {
+        color: var(--teal-dark);
+        background: var(--blue-soft);
+        outline: none;
+      }
+
+      .nav-number {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 1px solid #cbd9d6;
+        border-radius: 50%;
+        color: var(--teal-dark);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .form-stack {
+        display: grid;
+        gap: 24px;
+      }
+
+      .section-card {
+        scroll-margin-top: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(210, 221, 220, 0.94);
+        border-radius: var(--radius-lg);
+        background: var(--paper);
+        box-shadow: 0 16px 46px rgba(28, 64, 80, 0.09);
+        backdrop-filter: blur(12px);
+      }
+
+      .section-heading {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 16px;
+        align-items: start;
+        padding: 27px 30px 23px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(
+          115deg,
+          rgba(233, 241, 245, 0.86),
+          rgba(244, 241, 229, 0.62)
+        );
+      }
+
+      .section-index {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        color: #fff;
+        background: var(--blue);
+        box-shadow: 0 8px 18px rgba(23, 63, 95, 0.18);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .section-heading h2 {
+        margin-bottom: 4px;
+        font-size: clamp(1.35rem, 2vw, 1.72rem);
+        line-height: 1.2;
+      }
+
+      .section-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .questions {
+        display: grid;
+        gap: 0;
+        padding: 0 30px;
+      }
+
+      .question {
+        min-width: 0;
+        padding: 27px 0 30px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .question:last-child {
+        border-bottom: 0;
+      }
+
+      .question-label,
+      .question legend {
+        display: block;
+        width: 100%;
+        margin: 0 0 10px;
+        padding: 0;
+        color: var(--ink);
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .required-mark {
+        color: var(--red);
+      }
+
+      .hint {
+        margin: -2px 0 13px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #bfcfcd;
+        border-radius: var(--radius-sm);
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.92);
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease,
+          background 150ms ease;
+      }
+
+      input[type="text"],
+      select {
+        min-height: 52px;
+        padding: 11px 14px;
+      }
+
+      textarea {
+        min-height: 125px;
+        padding: 13px 14px;
+        line-height: 1.5;
+        resize: vertical;
+        overflow: hidden;
+      }
+
+      textarea.tall {
+        min-height: 170px;
+      }
+
+      input[type="text"]:hover,
+      select:hover,
+      textarea:hover {
+        border-color: #8faaa6;
+      }
+
+      input[type="text"]:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--teal);
+        outline: none;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(42, 123, 119, 0.13);
+      }
+
+      fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .choice-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .choice-card,
+      .scale-choice {
+        position: relative;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        min-height: 52px;
+        padding: 11px 13px;
+        border: 1px solid #cad7d5;
+        border-radius: 12px;
+        background: rgba(250, 252, 251, 0.86);
+        cursor: pointer;
+        transition:
+          transform 140ms ease,
+          border-color 140ms ease,
+          background 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      .choice-card:hover,
+      .scale-choice:hover {
+        transform: translateY(-1px);
+        border-color: #8aaaa5;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(32, 77, 86, 0.07);
+      }
+
+      .choice-card:has(input:checked),
+      .scale-choice:has(input:checked) {
+        border-color: var(--teal);
+        background: #edf7f4;
+        box-shadow: 0 0 0 2px rgba(42, 123, 119, 0.11);
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        flex: 0 0 auto;
+        width: 19px;
+        height: 19px;
+        margin: 0;
+        accent-color: var(--teal);
+      }
+
+      .scale {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(54px, 1fr));
+        gap: 9px;
+        margin-top: 10px;
+      }
+
+      .scale-choice {
+        justify-content: center;
+        min-height: 58px;
+        padding: 8px;
+        font-weight: 700;
+      }
+
+      .scale-caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .radio-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .side-panel {
+          position: static;
+        }
+
+        .section-nav {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .section-nav a {
+          grid-template-columns: 28px 1fr;
+          font-size: 0.9rem;
+        }
+      }
+
+      @media (max-width: 650px) {
+        body {
+          font-size: 16px;
+        }
+
+        .page-shell {
+          width: min(100% - 18px, 1240px);
+          padding-top: 10px;
+        }
+
+        .hero {
+          padding: 30px 22px;
+          border-radius: 22px;
+        }
+
+        .layout {
+          margin-top: 14px;
+          gap: 14px;
+        }
+
+        .side-panel {
+          padding: 16px;
+          border-radius: 16px;
+        }
+
+        .section-nav {
+          display: none;
+        }
+
+        .section-card {
+          border-radius: 20px;
+        }
+
+        .section-heading {
+          padding: 22px 18px 19px;
+        }
+
+        .section-index {
+          width: 42px;
+          height: 42px;
+          border-radius: 13px;
+        }
+
+        .questions {
+          padding: 0 18px;
+        }
+
+        .question {
+          padding: 23px 0 25px;
+        }
+
+        .choice-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .scale {
+          gap: 5px;
+        }
+
+        .scale-choice {
+          min-width: 0;
+          padding: 7px 4px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* === Зафиксированная форма: заблокированные контролы выглядят как обычные === */
+      select:disabled,
+      input[type="radio"]:disabled,
+      input[type="checkbox"]:disabled {
+        opacity: 1;
+        color: var(--ink);
+        -webkit-text-fill-color: var(--ink); /* Safari/iOS */
+      }
+
+      select:disabled {
+        background: rgba(255, 255, 255, 0.92);
+        cursor: default;
+      }
+
+      input[readonly],
+      textarea[readonly] {
+        cursor: default;
+      }
+
+      textarea[readonly] {
+        resize: none;
+      }
+
+      .choice-card:has(input:disabled),
+      .scale-choice:has(input:disabled) {
+        pointer-events: none;
+      }
+
+      input[readonly]:hover,
+      textarea[readonly]:hover,
+      select:disabled:hover {
+        border-color: #bfcfcd;
+      }
+
+      input[readonly]:focus,
+      textarea[readonly]:focus {
+        border-color: #bfcfcd;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      class="academic-pattern"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <pattern
+          id="academic-icons"
+          width="300"
+          height="260"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-7)"
+        >
+          <g
+            fill="none"
+            stroke="#173f5f"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.09"
+          >
+            <!-- Academic cap -->
+            <path
+              d="M24 60 76 34l52 26-52 26-52-26Z"
+              fill="#173f5f"
+              fill-opacity="0.09"
+            ></path>
+            <path d="M43 70v27c18 14 48 14 66 0V70M128 60v36"></path>
+            <circle
+              cx="128"
+              cy="101"
+              r="4"
+              fill="#173f5f"
+              fill-opacity="0.2"
+            ></circle>
+            <!-- Gear -->
+            <g transform="translate(204 53)">
+              <circle cx="0" cy="0" r="30"></circle>
+              <circle cx="0" cy="0" r="11"></circle>
+              <path
+                d="M0-41v11M0 30v11M-41 0h11M30 0h11M-29-29l8 8M21 21l8 8M29-29l-8 8M-21 21l-8 8"
+              ></path>
+            </g>
+            <!-- Microchip -->
+            <g transform="translate(72 182)">
+              <rect
+                x="-31"
+                y="-25"
+                width="62"
+                height="50"
+                rx="5"
+                fill="#2a7b77"
+                fill-opacity="0.06"
+              ></rect>
+              <rect x="-14" y="-11" width="28" height="22" rx="2"></rect>
+              <path
+                d="M-20-34v9M-7-34v9M7-34v9M20-34v9M-20 25v9M-7 25v9M7 25v9M20 25v9M-40-15h9M-40 0h9M-40 15h9M31-15h9M31 0h9M31 15h9"
+              ></path>
+            </g>
+            <!-- Circuit traces -->
+            <path
+              d="M165 148h31l13 13h48M165 168h20l12 12v29M159 188h18"
+            ></path>
+            <circle
+              cx="159"
+              cy="148"
+              r="4"
+              fill="#cf9c45"
+              fill-opacity="0.25"
+            ></circle>
+            <circle
+              cx="159"
+              cy="188"
+              r="4"
+              fill="#cf9c45"
+              fill-opacity="0.25"
+            ></circle>
+            <circle
+              cx="257"
+              cy="161"
+              r="4"
+              fill="#cf9c45"
+              fill-opacity="0.25"
+            ></circle>
+            <circle
+              cx="197"
+              cy="209"
+              r="4"
+              fill="#cf9c45"
+              fill-opacity="0.25"
+            ></circle>
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#academic-icons)"></rect>
+    </svg>
+
+    <div class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">The ACM Web Conference 2026</p>
+        <h1>Групповая экспертная оценка научной статьи</h1>
+        <p class="hero-description">
+          Зафиксируйте результаты обследования статьи микрогруппой. Каждый
+          содержательный вывод подтвердите страницей, разделом, таблицей или
+          рисунком.
+        </p>
+      </header>
+
+      <div class="layout">
+        <aside class="side-panel" aria-label="Навигация по форме">
+          <div class="progress-label">
+            <span>Заполнение</span>
+            <strong id="progressText">21 из 21</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div
+              class="progress-bar"
+              id="progressBar"
+              style="width: 100%"
+            ></div>
+          </div>
+
+          <ol class="section-nav">
+            <li>
+              <a href="#group"
+                ><span class="nav-number">00</span><span>Микрогруппа</span></a
+              >
+            </li>
+            <li>
+              <a href="#research"
+                ><span class="nav-number">01</span
+                ><span>Задача и вклад</span></a
+              >
+            </li>
+            <li>
+              <a href="#structure"
+                ><span class="nav-number">02</span><span>Структура</span></a
+              >
+            </li>
+            <li>
+              <a href="#methods"
+                ><span class="nav-number">03</span
+                ><span>Доказательства</span></a
+              >
+            </li>
+            <li>
+              <a href="#innovation"
+                ><span class="nav-number">04</span
+                ><span>Инновационность</span></a
+              >
+            </li>
+            <li>
+              <a href="#web"
+                ><span class="nav-number">05</span><span>Тематика Web</span></a
+              >
+            </li>
+          </ol>
+        </aside>
+
+        <main>
+          <form id="expertForm" class="form-stack" novalidate>
+            <section class="section-card" id="group">
+              <div class="section-heading">
+                <span class="section-index">00</span>
+                <div>
+                  <h2>Микрогруппа и статья</h2>
+                  <p>Укажите состав команды и выберите исследуемую работу.</p>
+                </div>
+              </div>
+              <div class="questions">
+                <div class="question" data-required="true">
+                  <label class="question-label" for="groupName"
+                    >Номер или название микрогруппы
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <input
+                    id="groupName"
+                    type="text"
+                    name="groupName"
+                    value="YouTubeAnalyze"
+                    autocomplete="organization"
+                    placeholder="Например: Singularity"
+                  />
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="participants"
+                    >Участники микрогруппы (3-5 человек, по одному на строке)
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <p class="hint" id="participantHint">
+                    Укажите фамилию и имя каждого участника. Сейчас добавлено:
+                    <strong id="participantCount">4</strong>.
+                  </p>
+                  <textarea
+                    id="participants"
+                    name="participants"
+                    aria-describedby="participantHint"
+                    placeholder="Иванов Иван
+Петрова Анна
+Сидоров Петр
+Орлова Мария"
+                    style="height: 130px"
+                  >
+Эйдельман Виктор
+Вальц Мартин
+Ле Тхань Бинь
+Балдан Цыбенов</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="article"
+                    >Анализируемая статья
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <select id="article" name="article">
+                    <option value="" disabled>Выберите статью</option>
+                    <option>
+                      Understanding Server-side Commercial Fingerprinting
+                    </option>
+                    <option>
+                      Investigating Web Content Delivery Performance over
+                      Starlink
+                    </option>
+                    <option>
+                      Inferring Users’ Demographics and Sensitive Interests
+                      Using the Topics API
+                    </option>
+                    <option>
+                      Trust on Reload: Securing Browser-Based End-to-End
+                      Encryption
+                    </option>
+                    <option>
+                      Too Much Sharing, Too Little Security: Authentication
+                      Cookie Theft At Scale
+                    </option>
+                    <option>
+                      SPCA: Stream Parser Confusion Attack for Web Application
+                      Firewall Evasion in HTTP/2
+                    </option>
+                    <option>
+                      Reliable Non-Leveled Homomorphic Encryption for Web
+                      Services
+                    </option>
+                    <option>
+                      TraceLLM: Evaluating and Exploring Large Language Models
+                      on Trace Analysis in Microservice-based Web Applications
+                    </option>
+                    <option>
+                      Zelda: Feedback-driven Closed-box Fuzzing for Identifying
+                      Web Application Vulnerabilities
+                    </option>
+                    <option>
+                      MCP vs RAG vs NLWeb vs HTML: A Comparison of the
+                      Effectiveness and Efficiency of Different Agent Interfaces
+                      to the Web
+                    </option>
+                    <option>
+                      Broken Promise: Differential Analysis of Functional
+                      Discrepancies Between WebAssembly and Native Binaries
+                    </option>
+                    <option>
+                      Bento: Fine-Grained Memory Isolation for COTS WebAssembly
+                      Binaries
+                    </option>
+                    <option>
+                      WAMO: Toward Secure Browser Inference via Web Model
+                      Obfuscation in WebAssembly
+                    </option>
+                    <option selected>
+                      Does This Button Work? Investigating YouTube’s Ineffective
+                      User Controls
+                    </option>
+                    <option>
+                      Users Pay Twice: The Hidden Energy Cost of Web Advertising
+                    </option>
+                    <option>
+                      From Navigation to Intention: Reframing the Web Experience
+                      through Goal-Driven Interfaces
+                    </option>
+                    <option>
+                      Is Contextual Advertising Safe? Analyzing Systemic Risks
+                      with Ads on YouTube
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card" id="research">
+              <div class="section-heading">
+                <span class="section-index">01</span>
+                <div>
+                  <h2>Исследовательская задача и вклад</h2>
+                  <p>
+                    Восстановите замысел исследования и заявленный вклад
+                    авторов.
+                  </p>
+                </div>
+              </div>
+              <div class="questions">
+                <div class="question" data-required="true">
+                  <label class="question-label" for="problem"
+                    >Сформулируйте центральную исследовательскую проблему одним
+                    предложением
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea id="problem" name="problem" style="height: 130px">
+Проблема заключается в недостатке независимых экспериментальных данных о том, насколько инструменты обратной связи YouTube позволяют пользователям управлять рекомендациями. Авторы проверяют, уменьшают ли эти инструменты появление видео, похожих на те, которые пользователь уже отклонил.</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="objectGoal"
+                    >Каковы объект, цель и главный исследовательский вопрос?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="objectGoal"
+                    name="objectGoal"
+                    style="height: 258px"
+                  >
+Объект исследования — инструменты обратной связи YouTube и их влияние на последующие рекомендации.
+
+Цель — экспериментально оценить эффективность четырёх инструментов: Dislike, Not Interested, Don’t Recommend Channel и Remove from Watch History.
+
+Главный вопрос: насколько каждый из этих инструментов снижает частоту рекомендаций, похожих на отклонённое видео, по сравнению с контрольной группой, в которой сигнал обратной связи не отправляется?</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="contribution"
+                    >Какой главный вклад заявляют авторы? Подтвердите ссылкой на
+                    место в статье
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="contribution"
+                    name="contribution"
+                    style="height: 258px"
+                  >
+Авторы выделяют два основных аспекта вклада: масштабный независимый аудит на данных реальных пользователей и рандомизированный эксперимент, позволяющий сравнить эффективность разных инструментов обратной связи с контрольной группой. Исследование охватывает 22 722 участника и более 567 млн рекомендаций. Сходство отклонённых и впоследствии рекомендованных видео оценивается моделью машинного обучения.
+
+Вклад сформулирован в разделе 1.2 «Research Contribution», с. 1565, а масштаб данных и применение модели также описаны в аннотации: McCrosky et al., Does This Button Work? Investigating YouTube’s Ineffective User Controls, WWW 2026. https://doi.org/10.1145/3774904.3792183</textarea
+                  >
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card" id="structure">
+              <div class="section-heading">
+                <span class="section-index">02</span>
+                <div>
+                  <h2>Структура и логика</h2>
+                  <p>
+                    Оцените движение от постановки проблемы к результатам и
+                    выводам.
+                  </p>
+                </div>
+              </div>
+              <div class="questions">
+                <div class="question" data-required="true">
+                  <label class="question-label" for="logic"
+                    >Опишите логику статьи: какие части ведут от проблемы к
+                    выводам?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea id="logic" name="logic" style="height: 462px">
+Логика состоит из следующих этапов:
+1. Abstract — сжато представляет исследование, его масштаб (22 722 участника, 567 млн рекомендаций) и главный вывод: механизмы обратной связи YouTube малоэффективны.
+2. Introduction — обозначает проблему: рекомендательная система YouTube плохо зависит от пользовательского контроля. Формулирует исследовательский вопрос: насколько эффективны эти контроли?
+3. Related research — обзор литературы по трём направлениям: технические основы рекомендательной системы, социотехнические последствия, пользовательская агентность. Показывает пробел из-за недостатка крупномасштабных экспериментальных аудитов.
+4. Methods — описывает эксперимент: он состоит из 6 экспериментальных групп, кастомной кнопки «Stop Recommending», сбора данных через расширение Mozilla RegretsReporter, ML-модели для оценки схожести видео.
+5. Results — количественный анализ: насколько каждый тип обратной связи снижает долю нежелательных рекомендаций, как эффект меняется во времени, зависит от канала и места показа.
+6. Discussion and Conclusion — интерпретирует результаты, признаёт ограничения, даёт рекомендации для YouTube и регуляторов.
+7. References / Appendix — методологические детали и политика классификации.</textarea
+                  >
+                </div>
+
+                <fieldset class="question" data-required="true">
+                  <legend>
+                    Насколько структура последовательна?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <div class="scale">
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="structureScore"
+                        value="1"
+                      /><span>1</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="structureScore"
+                        value="2"
+                      /><span>2</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="structureScore"
+                        value="3"
+                      /><span>3</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="structureScore"
+                        value="4"
+                        checked
+                      /><span>4</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="structureScore"
+                        value="5"
+                      /><span>5</span></label
+                    >
+                  </div>
+                  <div class="scale-caption">
+                    <span>Логика нарушена</span
+                    ><span>Полностью последовательна</span>
+                  </div>
+                </fieldset>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="transition"
+                    >Назовите особенно сильный или слабый переход между частями
+                    и объясните оценку. Укажите страницу или раздел
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="transition"
+                    name="transition"
+                    style="height: 125px"
+                  >
+Между Related research и Methods: обзор литературы заканчивается общими словами о необходимости аудита, а Methods начинается с технических деталей набора участников. Можно было бы добавить переход, который плавно перевёл бы гипотезы, вытекающие из литературы, в эксперимент.</textarea
+                  >
+                </div>
+              </div>
+            </section>
+
+            <section class="section-card" id="methods">
+              <div class="section-heading">
+                <span class="section-index">03</span>
+                <div>
+                  <h2>Методы и доказательства</h2>
+                  <p>
+                    Проверьте, на чем основаны результаты и насколько они
+                    убедительны.
+                  </p>
+                </div>
+              </div>
+              <div class="questions">
+                <div class="question" data-required="true">
+                  <label class="question-label" for="methodsData"
+                    >Какие методы, данные, эксперименты и метрики использованы?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="methodsData"
+                    name="methodsData"
+                    style="height: 181px"
+                  >
+• Методы: опрос (2 757 человек), 5 интервью и полевой RCT-эксперимент.
+• Данные: 567 880 195 рекомендаций от 22 722 пользователей расширения RegretsReporter.
+• Эксперимент: 5 групп (1 контрольная группа плацебо + 4 группы с кнопками: «Dislike», «Not interested», «Don’t recommend channel», «Remove from watch history»).
+• ML-модель: обучена на 40 000 размеченных вручную парах видео для оценки схожести контента.
+• Метрика: Bad recommendation rate (доля рекомендаций, похожих на нежелательное видео).</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="strongEvidence"
+                    >Какое доказательство сильнее всего поддерживает главный
+                    вывод? Укажите страницу, таблицу или рисунок
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="strongEvidence"
+                    name="strongEvidence"
+                    style="height: 232px"
+                  >
+• Раздел: «Meager and inadequate: A quantitative analysis...», подраздел «Analysis: Type of feedback signal».
+• Доказательство:
+  – Базовый уровень нежелательных видео (контрольная группа) ≈ 2,3%.
+  – Все кнопки снижают этот показатель слабо: даже лучший инструмент убирает менее 50% плохих рекомендаций.
+  – Кнопка «Don’t recommend channel» снижает показ канала с 0,4% лишь до 0,1% (канал не блокируется полностью).</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="limitations"
+                    >Какие ограничения или угрозы валидности признаются либо
+                    видны?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="limitations"
+                    name="limitations"
+                    style="height: 181px"
+                  >
+• Смещение выборки (self-selection bias): участники сами установили расширение; они изначально критичны к YouTube.
+• Нет демографических данных участников.
+• Мало интервью: всего 5 человек.
+• Алгоритм — «чёрный ящик»: исследователи видят только внешний результат, а не внутренний код YouTube.</textarea
+                  >
+                </div>
+
+                <fieldset class="question" data-required="true">
+                  <legend>
+                    Насколько доказательства достаточны?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <div class="scale">
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="evidenceScore"
+                        value="1"
+                      /><span>1</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="evidenceScore"
+                        value="2"
+                      /><span>2</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="evidenceScore"
+                        value="3"
+                      /><span>3</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="evidenceScore"
+                        value="4"
+                        checked
+                      /><span>4</span></label
+                    >
+                    <label class="scale-choice"
+                      ><input
+                        type="radio"
+                        name="evidenceScore"
+                        value="5"
+                      /><span>5</span></label
+                    >
+                  </div>
+                  <div class="scale-caption">
+                    <span>Недостаточны</span><span>Полностью достаточны</span>
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+
+            <section class="section-card" id="innovation">
+              <div class="section-heading">
+                <span class="section-index">04</span>
+                <div>
+                  <h2>Инновационность</h2>
+                  <p>
+                    Определите тип нововведения и степень подтвержденной
+                    новизны.
+                  </p>
+                </div>
+              </div>
+              <div class="questions">
+                <fieldset class="question checkbox-group" data-required="true">
+                  <legend>
+                    Тип основного нововведения
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <p class="hint">Можно выбрать несколько вариантов.</p>
+                  <div class="choice-grid">
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Новая идея"
+                      /><span>Новая идея</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Метод"
+                        checked
+                      /><span>Метод</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Модель"
+                      /><span>Модель</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Архитектура"
+                      /><span>Архитектура</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Алгоритм"
+                      /><span>Алгоритм</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Инструмент"
+                        checked
+                      /><span>Инструмент</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Набор данных"
+                        checked
+                      /><span>Набор данных</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Эмпирический результат"
+                        checked
+                      /><span>Эмпирический результат</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="innovationType"
+                        value="Комбинация известных решений"
+                      /><span>Комбинация известных решений</span></label
+                    >
+                  </div>
+                </fieldset>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="novelty"
+                    >В чем именно состоит нововведение? Одно предложение
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea id="novelty" name="novelty" style="height: 130px">
+Впервые эффективность каждого отдельного инструмента обратной связи YouTube измерена не декларативно, а причинно — с помощью полевого рандомизированного эксперимента на реальных аккаунтах пользователей в сочетании с ML-моделью, оценивающей сходство видео в масштабе сотен миллионов реальных рекомендаций.</textarea
+                  >
+                </div>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="comparison"
+                    >С чем авторы сравнивают решение и чем подтверждают отличие?
+                    Укажите раздел, таблицу или рисунок
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="comparison"
+                    name="comparison"
+                    style="height: 666px"
+                  >
+Авторы проводят сравнение на двух уровнях:
+
+Внутреннее сравнение внутри эксперимента. Прямого сравнения с внешними альтернативными системами нет — вместо этого авторы сравнивают 4 экспериментальные группы («Dislike», «Not interested», «Don’t recommend channel», «Remove from watch history») с контрольной группой-базой, где кнопка «Stop Recommending» не отправляет никакого сигнала в YouTube. Это позволяет изолировать причинный эффект каждого типа обратной связи. Результаты визуализированы в разделе «Meager and inadequate…», подразделе «Research setup» (стр. 20–23) и на графиках «Bad Recommendation Rate: Overall» и «Percentage of unwanted recommendations prevented» (стр. 23).
+
+Сравнение с предыдущими исследованиями. Количественные результаты явно сопоставляются с предыдущими качественными и UX-аудитами интерфейса YouTube:
+– исследованием Simply Secure «Dark Patterns in User Controls: Exploring YouTube’s Recommendation Settings» (2021), упомянутым в Introduction (стр. 7);
+– собственным более ранним исследованием Mozilla «YouTube Regrets» (2019/2021), на которое ссылается Executive Summary (стр. 4).
+Количественные данные впервые подтверждают то, что ранее показывали только качественные/UX-аудиты: жалобы пользователей на неэффективность кнопок получили статистическое обоснование.
+
+Сравнение с традиционными методами аудита алгоритмов. Авторы показывают (стр. 36–37, раздел «YouTube should enhance its data access tools»), что публичный API YouTube имеет жёсткие ограничения и не предоставляет данных о том, что именно рекомендуется конкретному пользователю и как он на это реагирует. RegretsReporter решает эту проблему, собирая данные на стороне клиента. А также RegretsReporter собирает данные от реальных пользователей в их реальной среде, а не с созданием новых аккаунтов, что подтверждается в разделе «About the Methodology» (стр. 40–42).</textarea
+                  >
+                </div>
+
+                <fieldset class="question" data-required="true">
+                  <legend>
+                    Уровень инновационности
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <div class="radio-list">
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="innovationLevel"
+                        value="0 - новизна не показана"
+                      /><span
+                        ><strong>0</strong> - новизна не показана</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="innovationLevel"
+                        value="1 - небольшое улучшение"
+                      /><span
+                        ><strong>1</strong> - небольшое улучшение</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="innovationLevel"
+                        value="2 - существенное развитие"
+                        checked
+                      /><span
+                        ><strong>2</strong> - существенное развитие</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="innovationLevel"
+                        value="3 - принципиально новый подход или результат"
+                      /><span
+                        ><strong>3</strong> - принципиально новый подход или
+                        результат</span
+                      ></label
+                    >
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+
+            <section class="section-card" id="web">
+              <div class="section-heading">
+                <span class="section-index">05</span>
+                <div>
+                  <h2>Соответствие тематике Web</h2>
+                  <p>
+                    Установите, является ли Web предметом исследования или
+                    только контекстом.
+                  </p>
+                </div>
+              </div>
+              <div class="questions">
+                <fieldset class="question checkbox-group" data-required="true">
+                  <legend>
+                    Центральный элемент Web
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <p class="hint">Можно выбрать несколько вариантов.</p>
+                  <div class="choice-grid">
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Веб-языки и WebAssembly"
+                      /><span>Веб-языки и WebAssembly</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Браузерные технологии"
+                      /><span>Браузерные технологии</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Стандарты и протоколы"
+                      /><span>Стандарты и протоколы</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Веб-приложения"
+                      /><span>Веб-приложения</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Серверная архитектура и веб-сервисы"
+                      /><span>Серверная архитектура и веб-сервисы</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Инфраструктура, CDN и сети"
+                      /><span>Инфраструктура, CDN и сети</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Безопасность и приватность"
+                      /><span>Безопасность и приватность</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Веб-платформы, рекомендации и реклама"
+                        checked
+                      /><span
+                        >Веб-платформы, рекомендации и реклама</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Пользовательское взаимодействие и интерфейсы"
+                        checked
+                      /><span
+                        >Пользовательское взаимодействие и интерфейсы</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Web как источник данных или контекст"
+                      /><span>Web как источник данных или контекст</span></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="checkbox"
+                        name="webElement"
+                        value="Другое"
+                      /><span>Другое</span></label
+                    >
+                  </div>
+                </fieldset>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="webDifference"
+                    >Если заменить Web другой цифровой средой, что существенное
+                    исчезнет из задачи, метода или результата?
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    id="webDifference"
+                    name="webDifference"
+                    style="height: 125px"
+                  >
+Исчезнет сам предмет исследования: конкретный алгоритм рекомендаций YouTube и элементы, через которые можно менять рекомендации. Вне контекста веб-платформы такой эксперимент с миллионами реальных рекомендаций провести невозможно.</textarea
+                  >
+                </div>
+
+                <fieldset class="question" data-required="true">
+                  <legend>
+                    Уровень соответствия Web
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    >
+                  </legend>
+                  <div class="radio-list">
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="webLevel"
+                        value="0 - связь формальная"
+                      /><span
+                        ><strong>0</strong> - связь формальная</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="webLevel"
+                        value="1 - Web контекст или источник данных"
+                      /><span
+                        ><strong>1</strong> - Web контекст или источник
+                        данных</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="webLevel"
+                        value="2 - исследуется веб-система, платформа или сервис"
+                      /><span
+                        ><strong>2</strong> - исследуется веб-система, платформа
+                        или сервис</span
+                      ></label
+                    >
+                    <label class="choice-card"
+                      ><input
+                        type="radio"
+                        name="webLevel"
+                        value="3 - вклад невозможен без специфики Web"
+                        checked
+                      /><span
+                        ><strong>3</strong> - вклад невозможен без специфики
+                        Web</span
+                      ></label
+                    >
+                  </div>
+                </fieldset>
+
+                <div class="question" data-required="true">
+                  <label class="question-label" for="conclusion"
+                    >Итоговое экспертное заключение: 3-5 предложений - сильная
+                    сторона, слабая сторона, инновационность и соответствие Web
+                    <span class="required-mark" aria-label="обязательное поле"
+                      >*</span
+                    ></label
+                  >
+                  <textarea
+                    class="tall"
+                    id="conclusion"
+                    name="conclusion"
+                    style="height: 283px"
+                  >
+Сильная сторона статьи — масштабный рандомизированный эксперимент на данных реальных пользователей, позволяющий сравнить эффективность инструментов обратной связи YouTube с контрольной группой. Слабая сторона — оценка нежелательности рекомендаций через модельное сходство видео, которое не всегда отражает намерения пользователя; кроме того, выборка добровольцев ограничивает обобщение результатов. Инновационность работы заключается в сочетании массового сбора данных, экспериментального аудита и автоматизированной оценки сходства для исследования пользовательского контроля над рекомендациями. Статья хорошо соответствует тематике конференции The Web Conference, поскольку исследует рекомендательные системы крупной веб-платформы, взаимодействие пользователей с алгоритмами и вопросы прозрачности и подотчётности.</textarea
+                  >
+                </div>
+              </div>
+            </section>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const form = document.getElementById("expertForm");
+        const progressBar = document.getElementById("progressBar");
+        const progressText = document.getElementById("progressText");
+        const requiredQuestions = [
+          ...document.querySelectorAll('[data-required="true"]'),
+        ];
+        const textareas = [...document.querySelectorAll("textarea")];
+        const participants = document.getElementById("participants");
+        const participantCount = document.getElementById("participantCount");
+
+        const fitTextarea = (textarea) => {
+          textarea.style.height = "auto";
+          textarea.style.height = `${textarea.scrollHeight + 2}px`;
+        };
+
+        const fitAll = () => textareas.forEach(fitTextarea);
+
+        const updateParticipants = () => {
+          participantCount.textContent = String(
+            participants.value
+              .split(/\r?\n/)
+              .map((line) => line.trim())
+              .filter(Boolean).length,
+          );
+        };
+
+        const questionIsComplete = (question) => {
+          const checkboxes = [
+            ...question.querySelectorAll('input[type="checkbox"]'),
+          ];
+          if (checkboxes.length)
+            return checkboxes.some((input) => input.checked);
+
+          const radios = [...question.querySelectorAll('input[type="radio"]')];
+          if (radios.length) return radios.some((input) => input.checked);
+
+          const control = question.querySelector("input, select, textarea");
+          return Boolean(control && control.value.trim());
+        };
+
+        const updateProgress = () => {
+          const complete = requiredQuestions.filter(questionIsComplete).length;
+          const total = requiredQuestions.length;
+          progressText.textContent = `${complete} из ${total}`;
+          progressBar.style.width = `${Math.round((complete / total) * 100)}%`;
+        };
+
+        form.addEventListener("submit", (event) => event.preventDefault());
+
+        form.addEventListener("input", (event) => {
+          if (event.target.matches("textarea")) fitTextarea(event.target);
+          updateParticipants();
+          updateProgress();
+        });
+
+        form.addEventListener("change", updateProgress);
+
+        window.addEventListener("resize", fitAll);
+        window.addEventListener("load", fitAll);
+
+        fitAll();
+        updateParticipants();
+        updateProgress();
+
+        // === Фиксация формы: запрет редактирования всех полей ===
+        // Текст и textarea — readonly (можно выделять/копировать, нельзя менять).
+        form.querySelectorAll('input[type="text"], textarea').forEach((el) => {
+          el.readOnly = true;
+        });
+        // Select, radio, checkbox — disabled (readonly на них не действует).
+        form
+          .querySelectorAll(
+            'select, input[type="radio"], input[type="checkbox"]',
+          )
+          .forEach((el) => {
+            el.disabled = true;
+          });
+      })();
+    </script>
+    <nav class="blog-nav-panel" aria-label="Навигация по сайту">
+      <div class="blog-nav-panel-indicator-track" id="navTrack">
+      </div>
+    </nav>
+
+    <script src="../components/sitemap.js"></script>
+    <script src="../components/nav.js"></script>
+  </body>
+</html>

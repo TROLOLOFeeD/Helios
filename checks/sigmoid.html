@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>0.000</title>
+  <link rel="stylesheet" href="../components/nav.css" />
+</head>
+<body>
+<h4>tsybenovbs</h4>
+<p id="outputView"></p>
+<script>
+(function () {
+  'use strict';
+
+  function getParamValue(queryText, wantedKey) {
+    var pairsList = queryText.split('&');
+    for (var i = 0; i < pairsList.length; i++) {
+      var pairText = pairsList[i];
+      if (pairText === '') { continue; }
+      var eqPos = pairText.indexOf('=');
+      var keyText = eqPos === -1 ? pairText : pairText.slice(0, eqPos);
+      var valueText = eqPos === -1 ? '' : pairText.slice(eqPos + 1);
+      if (decodeURIComponent(keyText) === wantedKey) {
+        return decodeURIComponent(valueText);
+      }
+    }
+    return null;
+  }
+
+  function toNumbers(rawList) {
+    if (rawList === null) { return []; }
+    return rawList.split(',')
+      .map(function (token) { return Number(token.trim()); })
+      .filter(function (num) { return Number.isFinite(num); });
+  }
+
+  function sigmoid(z) {
+    if (z > 500) { return 1.0; }
+    if (z < -500) { return 0.0; }
+    return 1.0 / (1.0 + Math.exp(-z));
+  }
+
+  function formatAnswer(y) {
+    if (!Number.isFinite(y)) { return '0.000'; }
+    if (y >= 1 - 1e-9) { return '1'; }
+    if (y <= 1e-9) { return '0.000'; }
+    return (Math.trunc(y * 1000) / 1000).toFixed(3);
+  }
+
+  var queryString = location.search.charAt(0) === '?'
+    ? location.search.slice(1)
+    : location.search;
+
+  var seriesA = toNumbers(getParamValue(queryString, 'A'));
+  var seriesB = toNumbers(getParamValue(queryString, 'B'));
+  var biasValue = Number(getParamValue(queryString, 'C')) || 0;
+
+  var dotProduct = 0;
+  var minLength = Math.min(seriesA.length, seriesB.length);
+  for (var idx = 0; idx < minLength; idx++) {
+    dotProduct += seriesA[idx] * seriesB[idx];
+  }
+
+  var weightedSum = dotProduct + biasValue;
+  var probability = sigmoid(weightedSum);
+  var answerText = formatAnswer(probability);
+
+  document.title = answerText;
+  document.getElementById('outputView').textContent = answerText;
+})();
+</script>
+        <nav class="blog-nav-panel" aria-label="Навигация по сайту">
+      <div class="blog-nav-panel-indicator-track" id="navTrack">
+      </div>
+    </nav>
+
+    <script src="../components/sitemap.js"></script>
+    <script src="../components/nav.js"></script>
+</body>
+</html>

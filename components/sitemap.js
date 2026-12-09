@@ -9,5 +9,21 @@ const BLOG_NAV_PAGES = [
     {
         title: 'Разогрев',
         file: 'f1/f1.html'
+    },
+    {
+        title: 'Анализ статьи',
+        file: 'paper analysis/paper analisys.html'
+    },
+    {
+        title: '15.09 - Схема JS',
+        file: 'checks/scheme.html'
     }
+    // {
+    //     title: '18.09 - Чекинатор Корреляция',
+    //     file: 'checks/correlation.html'
+    // },
+    // {
+    //     title: '29.09 - Чекинатор Сигмоид',
+    //     file: 'checks/sigmoid.html'
+    // }
 ];

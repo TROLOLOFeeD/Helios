@@ -1,0 +1,84 @@
+<html lang="ru"><script src="chrome-extension://hgoppfmeamohhpdlgmbondkfcijhklbo/https://www.gstatic.com/charts/loader.js"></script><head>
+  <meta charset="utf-8">
+  <title>0.000</title>
+    <link rel="stylesheet" href="../components/nav.css" />
+</head>
+<body>
+<h4>tsybenovbs</h4>
+<p id="resultView">0.000</p>
+<script>
+(function () {
+  'use strict';
+
+  function getParamValue(queryText, wantedKey) {
+    var pairsList = queryText.split('&');
+    for (var i = 0; i < pairsList.length; i++) {
+      var pairText = pairsList[i];
+      if (pairText === '') { continue; }
+      var eqPos = pairText.indexOf('=');
+      var keyText = eqPos === -1 ? pairText : pairText.slice(0, eqPos);
+      var valueText = eqPos === -1 ? '' : pairText.slice(eqPos + 1);
+      if (decodeURIComponent(keyText) === wantedKey) {
+        return decodeURIComponent(valueText);
+      }
+    }
+    return null;
+  }
+
+  function toNumbers(rawList) {
+    if (rawList === null) { return []; }
+    return rawList.split(',')
+      .map(function (token) { return Number(token.trim()); })
+      .filter(function (num) { return Number.isFinite(num); });
+  }
+
+  function pearson(xs, ys) {
+    var count = Math.min(xs.length, ys.length);
+    if (count < 2) { return NaN; }
+    var meanX = 0;
+    var meanY = 0;
+    var i;
+    for (i = 0; i < count; i++) { meanX += xs[i]; meanY += ys[i]; }
+    meanX /= count;
+    meanY /= count;
+    var covSum = 0;
+    var sqSumX = 0;
+    var sqSumY = 0;
+    for (i = 0; i < count; i++) {
+      var dx = xs[i] - meanX;
+      var dy = ys[i] - meanY;
+      covSum += dx * dy;
+      sqSumX += dx * dx;
+      sqSumY += dy * dy;
+    }
+    var denom = Math.sqrt(sqSumX * sqSumY);
+    if (denom === 0) { return NaN; }
+    return covSum / denom;
+  }
+
+  function formatAnswer(r) {
+    if (!Number.isFinite(r)) { return '0.000'; }
+    var magnitude = Math.abs(r);
+    if (magnitude >= 1 - 1e-9) { return '1'; }
+    return (Math.trunc(magnitude * 1000) / 1000).toFixed(3);
+  }
+
+  var queryText = location.search.charAt(0) === '?'
+    ? location.search.slice(1)
+    : location.search;
+  var seriesA = toNumbers(getParamValue(queryText, 'A'));
+  var seriesB = toNumbers(getParamValue(queryText, 'B'));
+  var answerText = formatAnswer(pearson(seriesA, seriesB));
+
+  document.title = answerText;
+  document.getElementById('resultView').textContent = answerText;
+})();
+</script>
+        <nav class="blog-nav-panel" aria-label="Навигация по сайту">
+      <div class="blog-nav-panel-indicator-track" id="navTrack">
+      </div>
+    </nav>
+
+    <script src="../components/sitemap.js"></script>
+    <script src="../components/nav.js"></script>
+</body></html>
